@@ -12,9 +12,12 @@ void setup() {
   displayManager.begin();
   displayManager.drawMainScreen();
   
-  //bleManager.begin();
+  bleManager.begin();
 }
 
 void loop() {
-  delay(50);
+  /* Update library tick and process pending UI tasks */
+  lv_tick_inc(5); 
+  lv_timer_handler(); 
+  delay(5);
 }

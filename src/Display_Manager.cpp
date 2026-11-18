@@ -16,11 +16,25 @@ Arduino_RGB_Display *gfx = new Arduino_RGB_Display(
 
 static lv_display_t * disp;
 static uint8_t buf[LCD_WIDTH * LCD_HEIGHT / 10 * 2];
+static String LVGL_Arduino = "Hello Arduino! ";
+
+void DisplayManager::myDispFlush(lv_display_t *disp, const lv_area_t *area, uint8_t *px_map)
+{
+  uint32_t w = (area->x2 - area->x1 + 1);
+  uint32_t h = (area->y2 - area->y1 + 1);
+
+  uint16_t *color_p = (uint16_t *)px_map;
+
+  gfx->draw16bitRGBBitmap(area->x1, area->y1, color_p, w, h);
+
+  lv_disp_flush_ready(disp);
+}
 
 void DisplayManager::begin() 
 {
-  // 初始化屏幕
+  /* Check for a correct display initialization */
   if (!gfx->begin()) {
+      /* Debug through Serial*/
       Serial.println("GFX Init Failed!");
       while (1);
   }
@@ -28,15 +42,27 @@ void DisplayManager::begin()
   {
     lv_init();
 
+    /* Create a LVGL display instance */
     disp = lv_display_create(LCD_WIDTH, LCD_HEIGHT);
     lv_display_set_flush_cb(disp, myDispFlush);
     lv_display_set_buffers(disp, buf, NULL, sizeof(buf), LV_DISPLAY_RENDER_MODE_PARTIAL);
+
+    /* Add LVGL version info to the welcome string to be printed*/
+    LVGL_Arduino += String('V') + lv_version_major() + "." + lv_version_minor() + "." + lv_version_patch();
+    /* Debug through Serial*/
+    Serial.println(LVGL_Arduino);
+    Serial.println("System Ready: LVGL initialized");
   }
 }
 
 void DisplayManager::drawMainScreen() 
 {
-  
+  /* Create and center-align a label widget */
+  lv_obj_t *label = lv_label_create(lv_screen_active());
+  lv_label_set_text(label, LVGL_Arduino.c_str());
+  lv_obj_align(label, LV_ALIGN_CENTER, 0, 0);
+  lv_obj_set_style_text_font(label, &lv_font_montserrat_14, 0);
+  turnOnBackLight();
 }
 
 bool DisplayManager::checkTouch(int &touchX, int &touchY) 
@@ -53,20 +79,4 @@ void DisplayManager::turnOnBackLight()
 {
   pinMode(TFT_BL, OUTPUT);
   digitalWrite(TFT_BL, HIGH);
-}
-
-void DisplayManager::myDispFlush(lv_display_t *disp, const lv_area_t *area, uint8_t *px_map)
-{
-  uint32_t w = (area->x2 - area->x1 + 1);
-  uint32_t h = (area->y2 - area->y1 + 1);
-
-  uint16_t *color_p = (uint16_t *)px_map;
-  
-#if (LV_COLOR_16_SWAP != 0)
-  gfx->draw16bitBeRGBBitmap(area->x1, area->y1, color_p, w, h);
-#else
-  gfx->draw16bitRGBBitmap(area->x1, area->y1, color_p, w, h);
-#endif
-
-  lv_disp_flush_ready(disp);
 }
