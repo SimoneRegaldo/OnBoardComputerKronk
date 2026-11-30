@@ -15,7 +15,7 @@ Arduino_RGB_Display *gfx = new Arduino_RGB_Display(
 );
 
 static lv_display_t * disp;
-static uint8_t buf[LCD_WIDTH * LCD_HEIGHT / 10 * 2];
+static uint8_t buf[LCD_WIDTH * LCD_HEIGHT / 10 * 2] __attribute__((aligned(LV_DRAW_BUF_ALIGN)));
 static String LVGL_Arduino = "Hello Arduino! ";
 
 void DisplayManager::myDispFlush(lv_display_t *disp, const lv_area_t *area, uint8_t *px_map)
@@ -28,7 +28,7 @@ void DisplayManager::myDispFlush(lv_display_t *disp, const lv_area_t *area, uint
   /* ------------------   Function start here   ---------------------*/
   gfx->draw16bitRGBBitmap(area->x1, area->y1, color_p, w, h);
 
-  lv_disp_flush_ready(disp);
+  lv_display_flush_ready(disp);
 }
 
 void DisplayManager::begin() 
@@ -40,7 +40,10 @@ void DisplayManager::begin()
   if (!gfx->begin()) {
       /* Debug through Serial*/
       Serial.println("GFX Init Failed!");
-      while (1);
+      while (1)
+      {
+        delay(1000);
+      };
   }
   else
   {
