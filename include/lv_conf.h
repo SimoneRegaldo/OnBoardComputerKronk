@@ -1517,7 +1517,7 @@
  *
  *  Enable: LV_USE_LABEL
  */
-#define LV_USE_TEXTAREA 0
+#define LV_USE_TEXTAREA 1
 
 #if LV_USE_TEXTAREA
 /** Default password show time (ms) */

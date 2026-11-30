@@ -20,11 +20,12 @@ static String LVGL_Arduino = "Hello Arduino! ";
 
 void DisplayManager::myDispFlush(lv_display_t *disp, const lv_area_t *area, uint8_t *px_map)
 {
+  /* ------------------   Function declarations   -------------------*/
   uint32_t w = (area->x2 - area->x1 + 1);
   uint32_t h = (area->y2 - area->y1 + 1);
-
   uint16_t *color_p = (uint16_t *)px_map;
 
+  /* ------------------   Function start here   ---------------------*/
   gfx->draw16bitRGBBitmap(area->x1, area->y1, color_p, w, h);
 
   lv_disp_flush_ready(disp);
@@ -32,6 +33,9 @@ void DisplayManager::myDispFlush(lv_display_t *disp, const lv_area_t *area, uint
 
 void DisplayManager::begin() 
 {
+  /* ------------------   Function declarations   -------------------*/
+
+  /* ------------------   Function start here   ---------------------*/
   /* Check for a correct display initialization */
   if (!gfx->begin()) {
       /* Debug through Serial*/
@@ -57,6 +61,9 @@ void DisplayManager::begin()
 
 void DisplayManager::drawMainScreen() 
 {
+  /* ------------------   Function declarations   -------------------*/
+
+  /* ------------------   Function start here   ---------------------*/
   /* Create and center-align a label widget */
   lv_obj_t *label = lv_label_create(lv_screen_active());
   lv_label_set_text(label, LVGL_Arduino.c_str());
@@ -67,16 +74,24 @@ void DisplayManager::drawMainScreen()
 
 bool DisplayManager::checkTouch(int &touchX, int &touchY) 
 {
+  /* ------------------   Function declarations   -------------------*/
+
+  /* ------------------   Function start here   ---------------------*/
   return false;
 }
 
 void DisplayManager::showScanningState(bool scanning) 
 {
-  
+  /* ------------------   Function declarations   -------------------*/
+
+  /* ------------------   Function start here   ---------------------*/
 }
 
 void DisplayManager::turnOnBackLight()
 {
+  /* ------------------   Function declarations   -------------------*/
+
+  /* ------------------   Function start here   ---------------------*/
   pinMode(TFT_BL, OUTPUT);
   digitalWrite(TFT_BL, HIGH);
 }
